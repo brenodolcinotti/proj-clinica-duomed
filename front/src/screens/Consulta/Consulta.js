@@ -1,14 +1,15 @@
 
 import React, { useState, useCallback } from 'react';
+
 import {
   View,
   Text,
   ActivityIndicator,
   Alert,
-  Button,
   FlatList,
   StyleSheet,
   TouchableOpacity,
+  StatusBar,
 } from 'react-native';
 
 import { useFocusEffect } from '@react-navigation/native';
@@ -194,14 +195,127 @@ export default function Consulta({ navigation }) {
     });
   };
 
+  const obterEstiloStatus = (status) => {
+    if (status === 'Cancelada') {
+      return styles.statusCancelada;
+    }
+
+    if (status === 'Agendada') {
+      return styles.statusAgendada;
+    }
+
+    return styles.statusConcluida;
+  };
+
+  const renderConsulta = ({ item }) => (
+    <View style={styles.itemContainer}>
+      <View style={styles.linhaTopo}>
+        <View style={styles.iconeConsulta}>
+          <Text style={styles.iconeTexto}>+</Text>
+        </View>
+
+        <View style={styles.infoPrincipal}>
+          <Text style={styles.nome}>
+            {encontrarPaciente(item.pacienteId)}
+          </Text>
+
+          <Text style={styles.medico}>
+            {encontrarMedico(item.medicoId)}
+          </Text>
+        </View>
+
+        <View style={[
+          styles.statusContainer,
+          obterEstiloStatus(item.status),
+        ]}>
+          <Text style={styles.status}>
+            {item.status}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.divisor} />
+
+      <View style={styles.dadosConsulta}>
+        <View style={styles.dado}>
+          <Text style={styles.dadoIcone}>▦</Text>
+          <View>
+            <Text style={styles.dadoLabel}>Data</Text>
+            <Text style={styles.dadoValor}>{item.data}</Text>
+          </View>
+        </View>
+
+        <View style={styles.dado}>
+          <Text style={styles.dadoIcone}>◷</Text>
+          <View>
+            <Text style={styles.dadoLabel}>Horário</Text>
+            <Text style={styles.dadoValor}>{item.horario}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.divisor} />
+
+      <View style={styles.botoes}>
+        <TouchableOpacity
+          style={styles.btnEditar}
+          onPress={() =>
+            navigation.navigate(
+              'CadastroEdicaoConsultaScreen',
+              { consulta: item }
+            )
+          }
+          accessibilityRole="button"
+          accessibilityLabel={`Editar consulta de ${encontrarPaciente(item.pacienteId)}`}
+        >
+          <Text style={styles.txtBtn}>Editar</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.btnSms}
+          onPress={() => abrirEnvioSms(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`Avisar ${encontrarPaciente(item.pacienteId)} por SMS`}
+        >
+          <Text style={styles.txtBtn}>SMS</Text>
+        </TouchableOpacity>
+
+        {item.status === 'Agendada' ? (
+          <TouchableOpacity
+            style={styles.btnCancelarConsulta}
+            onPress={() => solicitarCancelamento(item)}
+            accessibilityRole="button"
+            accessibilityLabel={`Cancelar consulta de ${encontrarPaciente(item.pacienteId)}`}
+          >
+            <Text style={styles.txtBtn}>Cancelar</Text>
+          </TouchableOpacity>
+        ) : null}
+
+        <TouchableOpacity
+          style={styles.btnExcluir}
+          onPress={() => confirmarExclusao(item.id)}
+          accessibilityRole="button"
+          accessibilityLabel={`Excluir consulta de ${encontrarPaciente(item.pacienteId)}`}
+        >
+          <Text style={styles.txtBtn}>Excluir</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
   if (carregando) {
     return (
       <View
         style={styles.center}
         testID="consulta-carregando"
       >
-        <ActivityIndicator size="large" />
-        <Text>Carregando consultas...</Text>
+        <StatusBar barStyle="dark-content" backgroundColor="#F3F7FC" />
+
+        <ActivityIndicator size="large" color="#159B9B" />
+
+        <Text style={styles.textoCarregando}>
+          Carregando consultas...
+        </Text>
       </View>
     );
   }
@@ -212,6 +326,10 @@ export default function Consulta({ navigation }) {
         style={styles.center}
         testID="consulta-erro"
       >
+        <StatusBar barStyle="dark-content" backgroundColor="#F3F7FC" />
+
+        <Text style={styles.iconeErro}>!</Text>
+
         <Text
           style={styles.erroText}
           testID="mensagem-erro-consultas"
@@ -219,11 +337,16 @@ export default function Consulta({ navigation }) {
           {erro}
         </Text>
 
-        <Button
+        <TouchableOpacity
+          style={styles.botaoTentarNovamente}
           title="Tentar novamente"
           testID="botao-tentar-novamente"
           onPress={() => buscarDados()}
-        />
+        >
+          <Text style={styles.textoBotaoTentar}>
+            Tentar novamente
+          </Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -233,80 +356,85 @@ export default function Consulta({ navigation }) {
       style={styles.container}
       testID="tela-consultas"
     >
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#173B61"
+      />
+
+      <View style={styles.cabecalho}>
+        <Text style={styles.titulo}>
+          Consultas
+        </Text>
+
+        <Text style={styles.subtitulo}>
+          Gerencie os agendamentos da clínica
+        </Text>
+
+        <View style={styles.resumo}>
+          <View style={styles.resumoItem}>
+            <Text style={styles.resumoNumero}>
+              {consultas.length}
+            </Text>
+
+            <Text style={styles.resumoTexto}>
+              Cadastradas
+            </Text>
+          </View>
+
+          <View style={styles.resumoDivisor} />
+
+          <View style={styles.resumoItem}>
+            <Text style={styles.resumoNumero}>
+              {consultas.filter(
+                (consulta) => consulta.status === 'Agendada'
+              ).length}
+            </Text>
+
+            <Text style={styles.resumoTexto}>
+              Agendadas
+            </Text>
+          </View>
+
+          <View style={styles.resumoDivisor} />
+
+          <View style={styles.resumoItem}>
+            <Text style={styles.resumoNumero}>
+              {consultas.filter(
+                (consulta) => consulta.status === 'Cancelada'
+              ).length}
+            </Text>
+
+            <Text style={styles.resumoTexto}>
+              Canceladas
+            </Text>
+          </View>
+        </View>
+      </View>
+
       <FlatList
         testID="lista-consultas"
         data={consultas}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <View style={styles.itemContainer}>
-            <View style={styles.info}>
-              <Text style={styles.nome}>
-                {encontrarPaciente(item.pacienteId)}
-              </Text>
-
-              <Text style={styles.detalhe}>
-                Médico: {encontrarMedico(item.medicoId)}
-              </Text>
-
-              <Text style={styles.detalhe}>
-                Data: {item.data}
-              </Text>
-
-              <Text style={styles.detalhe}>
-                Horário: {item.horario}
-              </Text>
-
-              <Text style={styles.status}>
-                Status: {item.status}
-              </Text>
-            </View>
-
-            <View style={styles.botoes}>
-              <TouchableOpacity
-                style={styles.btnEditar}
-                onPress={() =>
-                  navigation.navigate(
-                    'CadastroEdicaoConsultaScreen',
-                    { consulta: item }
-                  )
-                }
-              >
-                <Text style={styles.txtBtn}>Editar</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.btnSms}
-                onPress={() => abrirEnvioSms(item)}
-                accessibilityRole="button"
-                accessibilityLabel={`Avisar ${encontrarPaciente(item.pacienteId)} por SMS`}
-              >
-                <Text style={styles.txtBtn}>SMS</Text>
-              </TouchableOpacity>
-
-              {item.status === 'Agendada' ? (
-                <TouchableOpacity
-                  style={styles.btnCancelarConsulta}
-                  onPress={() => solicitarCancelamento(item)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Cancelar consulta de ${encontrarPaciente(item.pacienteId)}`}
-                >
-                  <Text style={styles.txtBtn}>Cancelar</Text>
-                </TouchableOpacity>
-              ) : null}
-
-              <TouchableOpacity
-                style={styles.btnExcluir}
-                onPress={() => confirmarExclusao(item.id)}
-              >
-                <Text style={styles.txtBtn}>Excluir</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>
-            Nenhuma consulta cadastrada.
+        renderItem={renderConsulta}
+        contentContainerStyle={styles.lista}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <Text style={styles.tituloLista}>
+            Todas as consultas
           </Text>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyIcone}>▦</Text>
+
+            <Text style={styles.emptyTitulo}>
+              Nenhuma consulta cadastrada
+            </Text>
+
+            <Text style={styles.emptyText}>
+              Toque no botão abaixo para adicionar uma nova consulta.
+            </Text>
+          </View>
         }
       />
 
@@ -318,6 +446,7 @@ export default function Consulta({ navigation }) {
         onPress={() =>
           navigation.navigate('CadastroEdicaoConsultaScreen')
         }
+        activeOpacity={0.85}
       >
         <Text style={styles.fabText}>+</Text>
       </TouchableOpacity>
@@ -328,114 +457,331 @@ export default function Consulta({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F3F7FC',
+  },
+
+  cabecalho: {
+    backgroundColor: '#173B61',
+    paddingHorizontal: 22,
+    paddingTop: 25,
+    paddingBottom: 27,
+    borderBottomLeftRadius: 27,
+    borderBottomRightRadius: 27,
+  },
+
+  titulo: {
+    fontSize: 27,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+
+  subtitulo: {
+    fontSize: 13,
+    color: '#D7E8F8',
+    marginTop: 5,
+  },
+
+  resumo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    paddingVertical: 15,
+    marginTop: 23,
+  },
+
+  resumoItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+
+  resumoNumero: {
+    color: '#173B61',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+
+  resumoTexto: {
+    color: '#718096',
+    fontSize: 11,
+    marginTop: 4,
+  },
+
+  resumoDivisor: {
+    width: 1,
+    height: 33,
+    backgroundColor: '#E3EAF2',
+  },
+
+  lista: {
+    paddingHorizontal: 17,
+    paddingTop: 20,
+    paddingBottom: 100,
+    flexGrow: 1,
+  },
+
+  tituloLista: {
+    color: '#173B61',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 14,
+  },
+
+  itemContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 17,
+    padding: 16,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#E7EDF5',
+    elevation: 2,
+    shadowColor: '#173B61',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.06,
+    shadowRadius: 5,
+  },
+
+  linhaTopo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  iconeConsulta: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    backgroundColor: '#EAF3FC',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 11,
+  },
+
+  iconeTexto: {
+    color: '#2475B5',
+    fontSize: 27,
+    fontWeight: 'bold',
+  },
+
+  infoPrincipal: {
+    flex: 1,
+  },
+
+  nome: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#173B61',
+    marginBottom: 4,
+  },
+
+  medico: {
+    fontSize: 12,
+    color: '#718096',
+  },
+
+  statusContainer: {
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginLeft: 5,
+  },
+
+  status: {
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+
+  statusAgendada: {
+    backgroundColor: '#E5F5EE',
+  },
+
+  statusCancelada: {
+    backgroundColor: '#FCEBEC',
+  },
+
+  statusConcluida: {
+    backgroundColor: '#EAF3FC',
+  },
+
+  divisor: {
+    height: 1,
+    backgroundColor: '#EDF1F6',
+    marginVertical: 14,
+  },
+
+  dadosConsulta: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+
+  dado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+
+  dadoIcone: {
+    fontSize: 22,
+    color: '#159B9B',
+    marginRight: 9,
+  },
+
+  dadoLabel: {
+    color: '#91A0B1',
+    fontSize: 11,
+  },
+
+  dadoValor: {
+    color: '#294966',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 3,
+  },
+
+  botoes: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+
+  btnEditar: {
+    backgroundColor: '#2475B5',
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 9,
+  },
+
+  btnExcluir: {
+    backgroundColor: '#D94A55',
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 9,
+  },
+
+  btnSms: {
+    backgroundColor: '#159B9B',
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 9,
+  },
+
+  btnCancelarConsulta: {
+    backgroundColor: '#B7791F',
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 9,
+  },
+
+  txtBtn: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
 
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: 25,
+    backgroundColor: '#F3F7FC',
   },
 
-  itemContainer: {
-    backgroundColor: '#fff',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderColor: '#ccc',
-    flexDirection: 'row',
-  },
-
-  info: {
-    flex: 1,
-  },
-
-  nome: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 5,
-  },
-
-  detalhe: {
+  textoCarregando: {
+    color: '#536B82',
     fontSize: 14,
-    color: '#555',
-    marginBottom: 3,
+    marginTop: 13,
   },
 
-  status: {
-    fontSize: 14,
+  iconeErro: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FCEBEC',
+    color: '#D94A55',
+    fontSize: 30,
     fontWeight: 'bold',
-    marginTop: 5,
-  },
-
-  botoes: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    maxWidth: 148,
-  },
-
-  btnEditar: {
-    backgroundColor: '#007BFF',
-    padding: 8,
-    borderRadius: 5,
-  },
-
-  btnExcluir: {
-    backgroundColor: '#DC3545',
-    padding: 8,
-    borderRadius: 5,
-  },
-
-  btnSms: {
-    backgroundColor: '#198754',
-    padding: 8,
-    borderRadius: 5,
-  },
-
-  btnCancelarConsulta: {
-    backgroundColor: '#B54708',
-    padding: 8,
-    borderRadius: 5,
-  },
-
-  txtBtn: {
-    color: '#fff',
-    fontWeight: 'bold',
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    overflow: 'hidden',
+    marginBottom: 15,
   },
 
   erroText: {
-    color: 'red',
-    marginBottom: 10,
+    color: '#B42332',
+    marginBottom: 18,
+    fontSize: 15,
+    textAlign: 'center',
+  },
+
+  botaoTentarNovamente: {
+    backgroundColor: '#173B61',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+
+  textoBotaoTentar: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+  },
+
+  emptyContainer: {
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 45,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 17,
+    marginTop: 5,
+  },
+
+  emptyIcone: {
+    color: '#159B9B',
+    fontSize: 38,
+    marginBottom: 12,
+  },
+
+  emptyTitulo: {
+    color: '#173B61',
     fontSize: 16,
+    fontWeight: 'bold',
     textAlign: 'center',
   },
 
   emptyText: {
+    color: '#718096',
+    fontSize: 13,
     textAlign: 'center',
-    marginTop: 20,
-    fontSize: 16,
-    color: '#666',
+    lineHeight: 20,
+    marginTop: 8,
   },
 
   fab: {
     position: 'absolute',
-    width: 56,
-    height: 56,
+    width: 59,
+    height: 59,
     alignItems: 'center',
     justifyContent: 'center',
-    right: 20,
-    bottom: 20,
-    backgroundColor: '#007BFF',
-    borderRadius: 28,
-    elevation: 8,
+    right: 22,
+    bottom: 23,
+    backgroundColor: '#159B9B',
+    borderRadius: 30,
+    elevation: 7,
+    shadowColor: '#173B61',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
   },
 
   fabText: {
-    fontSize: 24,
-    color: 'white',
-    fontWeight: 'bold',
+    fontSize: 32,
+    color: '#FFFFFF',
+    fontWeight: '400',
+    marginTop: -3,
   },
 });

@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -8,7 +9,6 @@ import {
 import {
   ActivityIndicator,
   Alert,
-  Button,
   FlatList,
   StyleSheet,
   Text,
@@ -55,6 +55,7 @@ export default function SinaisVitais({ navigation }) {
 
   const finalizarBusca = useCallback((mensagemVazia) => {
     if (!buscaAtiva.current) return;
+
     buscaAtiva.current = false;
     limparTemporizadorBusca();
 
@@ -63,6 +64,7 @@ export default function SinaisVitais({ navigation }) {
     servicoBle.current?.pararBusca();
     setBuscaConcluida(true);
     mudarEstado('inicio');
+
     if (dispositivosRef.current.length === 0) {
       setMensagem(
         mensagemVazia ||
@@ -73,6 +75,7 @@ export default function SinaisVitais({ navigation }) {
 
   const cancelarBusca = useCallback(() => {
     if (!buscaAtiva.current) return;
+
     buscaAtiva.current = false;
     limparTemporizadorBusca();
     servicoBle.current?.pararBusca();
@@ -87,6 +90,7 @@ export default function SinaisVitais({ navigation }) {
     } catch {
       // A interface será limpa mesmo se a conexão já tiver caído.
     }
+
     if (telaAtiva.current) {
       setDispositivoAtual(null);
       setLeituras([]);
@@ -99,8 +103,8 @@ export default function SinaisVitais({ navigation }) {
     telaAtiva.current = true;
 
     const removerFocus = navigation.addListener('focus', () => {
-      // Uma tela mantida na pilha pode receber foco novamente depois de blur.
       telaAtiva.current = true;
+
       if (estadoRef.current === 'procurando') {
         buscaAtiva.current = false;
         limparTemporizadorBusca();
@@ -143,6 +147,7 @@ export default function SinaisVitais({ navigation }) {
 
     try {
       const permissao = await servicoBle.current.solicitarPermissoes();
+
       if (!telaAtiva.current || !buscaAtiva.current) return;
 
       if (!permissao) {
@@ -153,8 +158,6 @@ export default function SinaisVitais({ navigation }) {
         return;
       }
 
-      // Proteção adicional: mesmo que o serviço BLE não chame seu callback,
-      // a tela sai do estado de carregamento após este prazo.
       temporizadorBusca.current = setTimeout(() => {
         servicoBle.current?.pararBusca();
         finalizarBusca('A busca excedeu o tempo limite. Tente novamente ou use a digitação manual.');
@@ -164,6 +167,7 @@ export default function SinaisVitais({ navigation }) {
         aparelho => {
           if (!telaAtiva.current || !buscaAtiva.current) return;
           if (dispositivosRef.current.some(item => item.id === aparelho.id)) return;
+
           dispositivosRef.current = [...dispositivosRef.current, aparelho];
           setDispositivos(dispositivosRef.current);
         },
@@ -175,6 +179,7 @@ export default function SinaisVitais({ navigation }) {
       );
     } catch (erro) {
       if (!telaAtiva.current || !buscaAtiva.current) return;
+
       buscaAtiva.current = false;
       limparTemporizadorBusca();
       setMensagem(erro?.message || 'Não foi possível iniciar a busca Bluetooth.');
@@ -194,22 +199,28 @@ export default function SinaisVitais({ navigation }) {
 
     try {
       await servicoBle.current.conectar(aparelho.id);
+
       if (!telaAtiva.current) {
         await servicoBle.current.desconectar();
         return;
       }
+
       setDispositivoAtual(aparelho);
       mudarEstado('conectado');
 
       servicoBle.current.monitorarFrequencia(
         valor => {
           if (!telaAtiva.current || estadoRef.current !== 'conectado') return;
+
           const numero = Number(valor);
+
           if (!Number.isFinite(numero) || numero < 30 || numero > 250) return;
+
           setLeituras(anteriores => [...anteriores, Math.round(numero)]);
         },
         erro => {
           if (!telaAtiva.current) return;
+
           servicoBle.current.desconectar();
           setDispositivoAtual(null);
           setLeituras([]);
@@ -219,6 +230,7 @@ export default function SinaisVitais({ navigation }) {
       );
     } catch (erro) {
       if (!telaAtiva.current) return;
+
       await servicoBle.current.desconectar();
       setDispositivoAtual(null);
       setLeituras([]);
@@ -240,11 +252,13 @@ export default function SinaisVitais({ navigation }) {
       Alert.alert('Sem leituras', 'Aguarde pelo menos uma leitura antes de continuar.');
       return;
     }
+
     if (importando) return;
 
     const mediaCalculada = Math.round(
       leituras.reduce((total, valor) => total + valor, 0) / leituras.length
     );
+
     setImportando(true);
 
     try {
@@ -255,126 +269,655 @@ export default function SinaisVitais({ navigation }) {
         dispositivo: dispositivoAtual?.name || 'Aparelho BLE',
         dataHora: new Date().toISOString(),
       });
-      Alert.alert('Importação concluída', `Registro enviado à API. Média: ${mediaCalculada} BPM.`);
+
+      Alert.alert(
+        'Importação concluída',
+        `Registro enviado à API. Média: ${mediaCalculada} BPM.`
+      );
     } catch (erro) {
-      Alert.alert('Falha na importação', erro?.message || 'Não foi possível gravar os sinais vitais.');
+      Alert.alert(
+        'Falha na importação',
+        erro?.message || 'Não foi possível gravar os sinais vitais.'
+      );
     } finally {
       setImportando(false);
     }
   };
 
-  const abrirDigitacaoManual = () => navigation.navigate('SinaisVitaisManual');
+  const abrirDigitacaoManual = () => {
+    navigation.navigate('SinaisVitaisManual');
+  };
+
   const media = leituras.length
     ? Math.round(leituras.reduce((soma, valor) => soma + valor, 0) / leituras.length)
     : null;
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Importação de Sinais Vitais</Text>
+  const renderDispositivo = ({ item }) => (
+    <TouchableOpacity
+      style={styles.dispositivoCard}
+      onPress={() => conectarDispositivo(item)}
+      disabled={estado !== 'inicio'}
+      accessibilityRole="button"
+      accessibilityLabel={`Conectar a ${item.name || 'aparelho sem nome'}`}
+      activeOpacity={0.8}
+    >
+      <View style={styles.dispositivoIcone}>
+        <Text style={styles.bluetoothIcone}>ᛒ</Text>
+      </View>
+
+      <View style={styles.dispositivoTexto}>
+        <Text style={styles.nomeAparelho}>
+          {item.name || 'Aparelho sem nome'}
+        </Text>
+        <Text style={styles.dispositivoDescricao}>
+          Toque para conectar ao equipamento
+        </Text>
+      </View>
+
+      <Text style={styles.seta}>›</Text>
+    </TouchableOpacity>
+  );
+
+  const cabecalho = (
+    <>
+      <View style={styles.header}>
+        <View style={styles.headerIcone}>
+          <Text style={styles.headerIconeTexto}>♥</Text>
+        </View>
+
+        <View style={styles.headerTextos}>
+          <Text style={styles.headerTitulo}>Sinais vitais</Text>
+          <Text style={styles.headerSubtitulo}>
+            Monitoramento da frequência cardíaca
+          </Text>
+        </View>
+      </View>
 
       {BLE_MODO_SIMULADO && (
-        <Text style={styles.avisoDemo}>
-          Modo demonstração: os equipamentos e valores são simulados. Nenhum dispositivo físico está sendo medido.
-        </Text>
+        <View style={styles.avisoDemo}>
+          <Text style={styles.avisoDemoTitulo}>
+            Modo de demonstração
+          </Text>
+          <Text style={styles.avisoDemoTexto}>
+            Os equipamentos e valores são simulados. Nenhum dispositivo físico está sendo medido.
+          </Text>
+        </View>
       )}
 
-      {dispositivoAtual && (
-        <Text style={styles.dispositivo}>Equipamento: {dispositivoAtual.name || 'Aparelho BLE'}</Text>
-      )}
+      {estado !== 'conectado' && (
+        <View style={styles.cardBusca}>
+          <Text style={styles.cardTitulo}>Dispositivo Bluetooth</Text>
+          <Text style={styles.cardDescricao}>
+            Conecte um equipamento compatível para receber as medições automaticamente.
+          </Text>
 
-      {(estado === 'inicio' || estado === 'procurando') && (
-        <View style={styles.secao}>
-          <Button
-            title={estado === 'procurando' ? 'Cancelar busca' : 'Procurar equipamentos (BLE)'}
+          <TouchableOpacity
+            style={[
+              styles.botaoPrincipal,
+              estado === 'procurando' && styles.botaoCancelarBusca,
+            ]}
             onPress={estado === 'procurando' ? cancelarBusca : iniciarBusca}
-            color={estado === 'procurando' ? '#DC3545' : undefined}
-          />
+            activeOpacity={0.85}
+          >
+            <Text style={styles.botaoPrincipalTexto}>
+              {estado === 'procurando'
+                ? 'Cancelar busca'
+                : '⌕  Procurar equipamentos'}
+            </Text>
+          </TouchableOpacity>
 
           {estado === 'procurando' && (
             <View style={styles.carregando}>
-              <ActivityIndicator size="large" color="#007BFF" />
-              <Text style={styles.info}>Procurando por até 4 segundos...</Text>
+              <ActivityIndicator size="large" color="#168B91" />
+              <Text style={styles.info}>
+                Procurando equipamentos Bluetooth...
+              </Text>
+              <Text style={styles.infoSecundaria}>
+                A busca pode levar até 10 segundos.
+              </Text>
             </View>
           )}
 
-          {mensagem !== '' && <Text style={styles.aviso}>{mensagem}</Text>}
+          {mensagem !== '' && (
+            <View style={styles.aviso}>
+              <Text style={styles.avisoTexto}>{mensagem}</Text>
+            </View>
+          )}
 
           {buscaConcluida && dispositivos.length === 0 && (
-            <Text style={styles.info}>Nenhum equipamento disponível. Você também pode digitar os valores manualmente.</Text>
+            <Text style={styles.infoSecundaria}>
+              Nenhum equipamento disponível. Você também pode digitar os valores manualmente.
+            </Text>
           )}
         </View>
       )}
 
       {estado === 'conectando' && (
-        <View style={styles.carregando}>
-          <ActivityIndicator size="large" color="#007BFF" />
+        <View style={styles.cardCarregando}>
+          <ActivityIndicator size="large" color="#168B91" />
           <Text style={styles.info}>Conectando ao equipamento...</Text>
         </View>
       )}
 
-      {(estado === 'inicio' || estado === 'procurando') && (
-        <FlatList
-          style={styles.lista}
-          data={dispositivos}
-          keyExtractor={item => item.id}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.item}
-              onPress={() => conectarDispositivo(item)}
-              disabled={estado !== 'inicio'}
-              accessibilityRole="button"
-              accessibilityLabel={`Conectar a ${item.name || 'aparelho sem nome'}`}
-            >
-              <Text style={styles.nomeAparelho}>{item.name || 'Aparelho sem nome'}</Text>
-              <Text style={styles.acao}>Toque para conectar</Text>
-            </TouchableOpacity>
-          )}
-        />
-      )}
-
       {estado === 'conectado' && (
-        <View style={styles.leituraContainer}>
-          <Text style={styles.rotulo}>Última leitura</Text>
-          <Text style={styles.bpm}>{leituras.length ? `${leituras[leituras.length - 1]} BPM` : '-- BPM'}</Text>
-          <Text style={styles.info}>Leituras recebidas: {leituras.length}</Text>
-          <Text style={styles.info}>Média das leituras: {media === null ? '--' : `${media} BPM`}</Text>
+        <View style={styles.cardConectado}>
+          <View style={styles.conexaoTopo}>
+            <View style={styles.statusConectado}>
+              <View style={styles.pontoVerde} />
+              <Text style={styles.statusConectadoTexto}>Conectado</Text>
+            </View>
+          </View>
 
-          <View style={styles.botao}>
-            <Button
-              title={BLE_MODO_SIMULADO ? 'Importação desativada (demonstração)' : importando ? 'Importando...' : 'Importar para o prontuário'}
-              onPress={importarParaProntuario}
-              disabled={BLE_MODO_SIMULADO || importando || leituras.length === 0}
-            />
+          <Text style={styles.nomeConectado}>
+            {dispositivoAtual?.name || 'Aparelho BLE'}
+          </Text>
+
+          <View style={styles.divisor} />
+
+          <Text style={styles.rotulo}>Última leitura</Text>
+
+          <View style={styles.bpmLinha}>
+            <Text style={styles.bpm}>
+              {leituras.length ? leituras[leituras.length - 1] : '--'}
+            </Text>
+            <Text style={styles.unidade}>BPM</Text>
           </View>
-          <View style={styles.botao}>
-            <Button title="Desconectar" color="#DC3545" onPress={desconectar} disabled={importando} />
+
+          <View style={styles.indicadores}>
+            <View style={styles.indicador}>
+              <Text style={styles.indicadorValor}>{leituras.length}</Text>
+              <Text style={styles.indicadorRotulo}>Leituras recebidas</Text>
+            </View>
+
+            <View style={styles.indicadorDivisor} />
+
+            <View style={styles.indicador}>
+              <Text style={styles.indicadorValor}>
+                {media === null ? '--' : media}
+              </Text>
+              <Text style={styles.indicadorRotulo}>Média (BPM)</Text>
+            </View>
           </View>
+
+          <TouchableOpacity
+            style={[
+              styles.botaoPrincipal,
+              styles.botaoImportar,
+              (BLE_MODO_SIMULADO || importando || leituras.length === 0) &&
+                styles.botaoDesabilitado,
+            ]}
+            onPress={importarParaProntuario}
+            disabled={BLE_MODO_SIMULADO || importando || leituras.length === 0}
+          >
+            {importando ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.botaoPrincipalTexto}>
+                {BLE_MODO_SIMULADO
+                  ? 'Importação desativada (demonstração)'
+                  : 'Importar para o prontuário'}
+              </Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.botaoDesconectar}
+            onPress={desconectar}
+            disabled={importando}
+          >
+            <Text style={styles.botaoDesconectarTexto}>Desconectar dispositivo</Text>
+          </TouchableOpacity>
         </View>
       )}
 
-      <View style={styles.manualContainer}>
-        <Button title="Digitar os valores manualmente" color="#666666" onPress={abrirDigitacaoManual} />
+      {estado === 'inicio' && dispositivos.length > 0 && (
+        <View style={styles.listaContainer}>
+          <Text style={styles.cardTitulo}>Equipamentos encontrados</Text>
+          <Text style={styles.cardDescricao}>
+            Selecione um dispositivo para iniciar a conexão.
+          </Text>
+        </View>
+      )}
+    </>
+  );
+
+  const rodape = (
+    <View style={styles.manualContainer}>
+      <View style={styles.manualIcone}>
+        <Text style={styles.manualIconeTexto}>✎</Text>
       </View>
+
+      <View style={styles.manualTextos}>
+        <Text style={styles.manualTitulo}>Prefere inserir os dados?</Text>
+        <Text style={styles.manualDescricao}>
+          Informe os sinais vitais manualmente.
+        </Text>
+      </View>
+
+      <TouchableOpacity
+        style={styles.botaoManual}
+        onPress={abrirDigitacaoManual}
+        activeOpacity={0.85}
+      >
+        <Text style={styles.botaoManualTexto}>Digitar</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={
+          estado === 'inicio' || estado === 'procurando'
+            ? dispositivos
+            : []
+        }
+        keyExtractor={item => item.id}
+        renderItem={renderDispositivo}
+        ListHeaderComponent={cabecalho}
+        ListFooterComponent={rodape}
+        contentContainerStyle={styles.conteudo}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#FFFFFF' },
-  titulo: { fontSize: 22, fontWeight: 'bold', marginBottom: 20, color: '#222222' },
-  secao: { marginBottom: 10 },
-  carregando: { alignItems: 'center', marginVertical: 20 },
-  info: { marginVertical: 8, color: '#555555', textAlign: 'center' },
-  aviso: { marginTop: 12, padding: 12, color: '#8A2C0D', backgroundColor: '#FFF0E8', borderRadius: 6 },
-  avisoDemo: { marginBottom: 14, padding: 12, color: '#704B00', backgroundColor: '#FFF4D6', borderRadius: 6, lineHeight: 19 },
-  lista: { flexGrow: 0, maxHeight: 250 },
-  item: { padding: 15, backgroundColor: '#E8F1FA', marginVertical: 5, borderRadius: 8 },
-  nomeAparelho: { fontSize: 16, fontWeight: 'bold' },
-  acao: { color: '#444444', marginTop: 4 },
-  dispositivo: { marginBottom: 10, color: '#444444' },
-  leituraContainer: { alignItems: 'center', marginVertical: 20 },
-  rotulo: { fontSize: 16, color: '#555555' },
-  bpm: { fontSize: 42, fontWeight: 'bold', color: '#C62828', marginVertical: 10 },
-  botao: { width: '100%', marginTop: 15 },
-  manualContainer: { marginTop: 'auto', paddingTop: 20, borderTopWidth: 1, borderColor: '#CCCCCC' },
+  container: {
+    flex: 1,
+    backgroundColor: '#F3F7FC',
+  },
+
+  conteudo: {
+    padding: 18,
+    paddingBottom: 30,
+  },
+
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#173B61',
+    padding: 20,
+    borderRadius: 18,
+    marginBottom: 18,
+  },
+
+  headerIcone: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+
+  headerIconeTexto: {
+    color: '#168B91',
+    fontSize: 28,
+    fontWeight: 'bold',
+  },
+
+  headerTextos: {
+    flex: 1,
+  },
+
+  headerTitulo: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+
+  headerSubtitulo: {
+    color: '#D6E5F3',
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  avisoDemo: {
+    backgroundColor: '#FFF4D6',
+    borderWidth: 1,
+    borderColor: '#F1D995',
+    padding: 15,
+    borderRadius: 14,
+    marginBottom: 16,
+  },
+
+  avisoDemoTitulo: {
+    color: '#805B0A',
+    fontWeight: 'bold',
+    fontSize: 14,
+    marginBottom: 5,
+  },
+
+  avisoDemoTexto: {
+    color: '#765B20',
+    fontSize: 13,
+    lineHeight: 19,
+  },
+
+  cardBusca: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    borderRadius: 18,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#E5ECF4',
+  },
+
+  cardTitulo: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#173B61',
+    marginBottom: 7,
+  },
+
+  cardDescricao: {
+    fontSize: 13,
+    color: '#718096',
+    lineHeight: 20,
+    marginBottom: 17,
+  },
+
+  botaoPrincipal: {
+    backgroundColor: '#173B61',
+    minHeight: 50,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+  },
+
+  botaoPrincipalTexto: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  botaoCancelarBusca: {
+    backgroundColor: '#C94A4A',
+  },
+
+  carregando: {
+    alignItems: 'center',
+    paddingVertical: 22,
+  },
+
+  info: {
+    color: '#173B61',
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 12,
+    textAlign: 'center',
+  },
+
+  infoSecundaria: {
+    color: '#718096',
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: 10,
+  },
+
+  aviso: {
+    backgroundColor: '#FFF0E8',
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 14,
+  },
+
+  avisoTexto: {
+    color: '#8A2C0D',
+    fontSize: 13,
+    lineHeight: 19,
+  },
+
+  dispositivoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 15,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#E5ECF4',
+  },
+
+  dispositivoIcone: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#E8F5F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 13,
+  },
+
+  bluetoothIcone: {
+    fontSize: 23,
+    color: '#168B91',
+    fontWeight: 'bold',
+  },
+
+  dispositivoTexto: {
+    flex: 1,
+  },
+
+  nomeAparelho: {
+    color: '#173B61',
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+
+  dispositivoDescricao: {
+    color: '#718096',
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  seta: {
+    color: '#168B91',
+    fontSize: 27,
+    marginLeft: 8,
+  },
+
+  listaContainer: {
+    marginTop: 8,
+    marginBottom: 12,
+  },
+
+  cardCarregando: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 25,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+
+  cardConectado: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 20,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: '#DCEBEA',
+  },
+
+  conexaoTopo: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+
+  statusConectado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E4F5EE',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+  },
+
+  pontoVerde: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#20A36B',
+    marginRight: 7,
+  },
+
+  statusConectadoTexto: {
+    color: '#16764B',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+
+  nomeConectado: {
+    color: '#173B61',
+    fontSize: 17,
+    fontWeight: 'bold',
+    marginTop: 12,
+  },
+
+  divisor: {
+    height: 1,
+    backgroundColor: '#E8EEF5',
+    marginVertical: 18,
+  },
+
+  rotulo: {
+    color: '#718096',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  bpmLinha: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'center',
+    marginVertical: 8,
+  },
+
+  bpm: {
+    color: '#168B91',
+    fontSize: 62,
+    fontWeight: 'bold',
+  },
+
+  unidade: {
+    color: '#718096',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
+  },
+
+  indicadores: {
+    flexDirection: 'row',
+    backgroundColor: '#F3F7FC',
+    borderRadius: 13,
+    paddingVertical: 16,
+    marginTop: 12,
+    marginBottom: 20,
+  },
+
+  indicador: {
+    flex: 1,
+    alignItems: 'center',
+  },
+
+  indicadorValor: {
+    color: '#173B61',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+
+  indicadorRotulo: {
+    color: '#718096',
+    fontSize: 11,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+
+  indicadorDivisor: {
+    width: 1,
+    backgroundColor: '#DCE5EF',
+  },
+
+  botaoImportar: {
+    backgroundColor: '#168B91',
+  },
+
+  botaoDesabilitado: {
+    backgroundColor: '#AAB8C5',
+  },
+
+  botaoDesconectar: {
+    minHeight: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+
+  botaoDesconectarTexto: {
+    color: '#C94A4A',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+
+  manualContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    padding: 15,
+    borderRadius: 16,
+    marginTop: 18,
+    borderWidth: 1,
+    borderColor: '#E5ECF4',
+  },
+
+  manualIcone: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#E8F5F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 11,
+  },
+
+  manualIconeTexto: {
+    fontSize: 23,
+    color: '#168B91',
+  },
+
+  manualTextos: {
+    flex: 1,
+  },
+
+  manualTitulo: {
+    color: '#173B61',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+
+  manualDescricao: {
+    color: '#718096',
+    fontSize: 11,
+    marginTop: 4,
+  },
+
+  botaoManual: {
+    backgroundColor: '#E8F5F5',
+    borderRadius: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 13,
+  },
+
+  botaoManualTexto: {
+    color: '#168B91',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
 });

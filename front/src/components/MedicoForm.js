@@ -1,227 +1,540 @@
+
 import React, { useState } from 'react';
 
 import {
   View,
   Text,
   TextInput,
-  Button,
   Alert,
   StyleSheet,
   ScrollView,
-  Image
+  Image,
+  TouchableOpacity,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
 
-export default function MedicoForm({ medicoInicial, onSave, navigation }) {
-
-  // Estados para os campos do formulário
+export default function MedicoForm({
+  medicoInicial,
+  onSave,
+  navigation,
+}) {
   const [nome, setNome] = useState(medicoInicial?.nome || '');
-  const [especialidade, setEspecialidade] = useState(medicoInicial?.especialidade || '');
+  const [especialidade, setEspecialidade] = useState(
+    medicoInicial?.especialidade || ''
+  );
   const [crm, setCrm] = useState(medicoInicial?.crm || '');
   const [email, setEmail] = useState(medicoInicial?.email || '');
-  const [telefone, setTelefone] = useState(medicoInicial?.telefone || '');
-  const [endereco, setEndereco] = useState(medicoInicial?.endereco || '');
+  const [telefone, setTelefone] = useState(
+    medicoInicial?.telefone || ''
+  );
+  const [endereco, setEndereco] = useState(
+    medicoInicial?.endereco || ''
+  );
 
-  // Estado da foto
-  const [fotoUri, setFotoUri] = useState(medicoInicial?.fotoUri || null);
+  const [fotoUri, setFotoUri] = useState(
+    medicoInicial?.fotoUri || null
+  );
 
-  // Estado para controlar o botão e evitar duplo toque
   const [salvando, setSalvando] = useState(false);
 
-  // Abre a câmera somente depois de verificar a permissão
   const tirarFoto = async () => {
+    try {
+      const permissao =
+        await ImagePicker.requestCameraPermissionsAsync();
 
-    const permissao = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permissao.granted) {
+        Alert.alert(
+          'Permissão necessária',
+          'Precisamos da permissão da câmera para tirar a foto do médico.'
+        );
 
-    if (!permissao.granted) {
+        return;
+      }
+
+      const resultado = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (resultado.canceled) {
+        return;
+      }
+
+      if (resultado.assets && resultado.assets.length > 0) {
+        setFotoUri(resultado.assets[0].uri);
+      }
+    } catch (error) {
       Alert.alert(
-        'Permissão necessária',
-        'Precisamos da permissão da câmera para tirar a foto do médico.'
+        'Erro ao abrir a câmera',
+        error.message || 'Não foi possível tirar a foto.'
       );
-      return;
     }
-
-    const resultado = await ImagePicker.launchCameraAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8
-    });
-
-    if (resultado.canceled) {
-      return;
-    }
-
-    setFotoUri(resultado.assets[0].uri);
   };
 
   const handleSubmit = async () => {
-
-    // Validação simples
-    if (!nome || !especialidade || !crm) {
+    if (!nome.trim() || !especialidade.trim() || !crm.trim()) {
       Alert.alert(
         'Atenção',
         'Preencha os campos obrigatórios: Nome, Especialidade e CRM.'
       );
+
       return;
     }
 
     setSalvando(true);
 
     try {
-
       const formData = {
-        nome,
-        especialidade,
-        crm,
-        email,
-        telefone,
-        endereco,
-        fotoUri
+        nome: nome.trim(),
+        especialidade: especialidade.trim(),
+        crm: crm.trim(),
+        email: email.trim(),
+        telefone: telefone.trim(),
+        endereco: endereco.trim(),
+        fotoUri,
       };
 
       await onSave(formData);
 
-      Alert.alert('Sucesso', 'Médico salvo com sucesso!');
-
-      navigation.goBack();
-
+      Alert.alert(
+        'Sucesso',
+        'Médico salvo com sucesso!',
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.goBack(),
+          },
+        ]
+      );
     } catch (error) {
-
-      Alert.alert('Erro', error.message);
-
+      Alert.alert(
+        'Erro',
+        error.message || 'Não foi possível salvar o médico.'
+      );
     } finally {
-
       setSalvando(false);
-
     }
   };
 
+  const campo = (
+    titulo,
+    valor,
+    alterar,
+    placeholder,
+    configuracoes = {}
+  ) => (
+    <View style={styles.campo}>
+      <Text style={styles.label}>
+        {titulo}
+      </Text>
+
+      <TextInput
+        style={styles.input}
+        value={valor}
+        onChangeText={alterar}
+        placeholder={placeholder}
+        placeholderTextColor="#A0ACBA"
+        editable={!salvando}
+        {...configuracoes}
+      />
+    </View>
+  );
+
   return (
-    <ScrollView style={styles.form}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        style={styles.form}
+        contentContainerStyle={styles.conteudo}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.cabecalho}>
+          <Text style={styles.titulo}>
+            {medicoInicial ? 'Editar médico' : 'Novo médico'}
+          </Text>
 
-      {fotoUri && (
-        <Image
-          source={{ uri: fotoUri }}
-          style={styles.foto}
-        />
-      )}
+          <Text style={styles.subtitulo}>
+            Preencha os dados do profissional da clínica.
+          </Text>
+        </View>
 
-      <Text style={styles.label}>Nome</Text>
+        <View style={styles.card}>
+          <View style={styles.tituloSecaoContainer}>
+            <Text style={styles.tituloSecao}>
+              Dados profissionais
+            </Text>
 
-      <TextInput
-        style={styles.input}
-        value={nome}
-        onChangeText={setNome}
-        placeholder="Nome do médico"
-      />
+            <Text style={styles.obrigatorio}>
+              * Obrigatório
+            </Text>
+          </View>
 
-      <Text style={styles.label}>Especialidade</Text>
+          {campo(
+            'Nome completo *',
+            nome,
+            setNome,
+            'Nome do médico',
+            {
+              autoCapitalize: 'words',
+              returnKeyType: 'next',
+            }
+          )}
 
-      <TextInput
-        style={styles.input}
-        value={especialidade}
-        onChangeText={setEspecialidade}
-        placeholder="Ex: Cardiologista"
-      />
+          {campo(
+            'Especialidade *',
+            especialidade,
+            setEspecialidade,
+            'Ex: Cardiologista',
+            {
+              autoCapitalize: 'words',
+              returnKeyType: 'next',
+            }
+          )}
 
-      <Text style={styles.label}>CRM</Text>
+          {campo(
+            'CRM *',
+            crm,
+            setCrm,
+            'Ex: 12345/SP',
+            {
+              autoCapitalize: 'characters',
+              returnKeyType: 'next',
+            }
+          )}
+        </View>
 
-      <TextInput
-        style={styles.input}
-        value={crm}
-        onChangeText={setCrm}
-        placeholder="Ex: 12345/MG"
-      />
+        <View style={styles.card}>
+          <Text style={styles.tituloSecao}>
+            Informações de contato
+          </Text>
 
-      <Text style={styles.label}>E-mail</Text>
+          {campo(
+            'E-mail',
+            email,
+            setEmail,
+            'email@clinica.com',
+            {
+              keyboardType: 'email-address',
+              autoCapitalize: 'none',
+              autoCorrect: false,
+              returnKeyType: 'next',
+            }
+          )}
 
-      <TextInput
-        style={styles.input}
-        value={email}
-        onChangeText={setEmail}
-        placeholder="Ex: email@clinica.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
+          {campo(
+            'Telefone',
+            telefone,
+            setTelefone,
+            '(11) 98765-4321',
+            {
+              keyboardType: 'phone-pad',
+              returnKeyType: 'next',
+            }
+          )}
 
-      <Text style={styles.label}>Telefone</Text>
+          {campo(
+            'Endereço',
+            endereco,
+            setEndereco,
+            'Endereço completo',
+            {
+              multiline: true,
+              numberOfLines: 3,
+              textAlignVertical: 'top',
+            }
+          )}
+        </View>
 
-      <TextInput
-        style={styles.input}
-        value={telefone}
-        onChangeText={setTelefone}
-        placeholder="Ex: (31) 98765-4321"
-        keyboardType="phone-pad"
-      />
+        <View style={styles.card}>
+          <Text style={styles.tituloSecao}>
+            Foto do profissional
+          </Text>
 
-      <Text style={styles.label}>Endereço</Text>
+          <Text style={styles.descricaoFoto}>
+            Adicione uma foto para facilitar a identificação do médico.
+          </Text>
 
-      <TextInput
-        style={styles.input}
-        value={endereco}
-        onChangeText={setEndereco}
-        placeholder="Endereço completo"
-      />
+          <View style={styles.areaFoto}>
+            {fotoUri ? (
+              <Image
+                source={{ uri: fotoUri }}
+                style={styles.foto}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.fotoPlaceholder}>
+                <Text style={styles.fotoPlaceholderTexto}>
+                  M
+                </Text>
 
-      <View style={styles.botaoContainer}>
+                <Text style={styles.fotoPlaceholderLegenda}>
+                  Sem foto
+                </Text>
+              </View>
+            )}
+          </View>
 
-        <Button
-          title="Tirar foto"
-          onPress={tirarFoto}
-        />
+          <TouchableOpacity
+            style={styles.botaoFoto}
+            onPress={tirarFoto}
+            disabled={salvando}
+            accessibilityRole="button"
+          >
+            <Text style={styles.botaoFotoTexto}>
+              {fotoUri ? 'Tirar outra foto' : 'Abrir câmera'}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-      </View>
+        <View style={styles.acoes}>
+          <TouchableOpacity
+            style={[
+              styles.botaoSalvar,
+              salvando && styles.botaoDesabilitado,
+            ]}
+            onPress={handleSubmit}
+            disabled={salvando}
+            accessibilityRole="button"
+          >
+            {salvando ? (
+              <View style={styles.carregandoBotao}>
+                <ActivityIndicator
+                  size="small"
+                  color="#FFFFFF"
+                />
 
-      <View style={styles.botaoContainer}>
+                <Text style={styles.botaoSalvarTexto}>
+                  Salvando...
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.botaoSalvarTexto}>
+                Salvar médico
+              </Text>
+            )}
+          </TouchableOpacity>
 
-        <Button
-          title={salvando ? 'Salvando...' : 'Salvar'}
-          onPress={handleSubmit}
-          disabled={salvando}
-        />
+          <TouchableOpacity
+            style={styles.botaoCancelar}
+            onPress={() => navigation.goBack()}
+            disabled={salvando}
+            accessibilityRole="button"
+          >
+            <Text style={styles.botaoCancelarTexto}>
+              Cancelar
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-      </View>
-
-    </ScrollView>
+        <Text style={styles.rodape}>
+          DuoMed • Gestão de profissionais
+        </Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-
-  form: {
-    flex: 1
+  container: {
+    flex: 1,
+    backgroundColor: '#F3F7FC',
   },
 
-  foto: {
-  width: 150,
-  height: 150,
-  borderRadius: 75,
-  alignSelf: 'center',
-  marginBottom: 20
+  form: {
+    flex: 1,
+  },
+
+  conteudo: {
+    padding: 17,
+    paddingBottom: 35,
+  },
+
+  cabecalho: {
+    marginBottom: 19,
+    paddingHorizontal: 4,
+  },
+
+  titulo: {
+    color: '#173B61',
+    fontSize: 23,
+    fontWeight: 'bold',
+  },
+
+  subtitulo: {
+    color: '#8493A5',
+    fontSize: 13,
+    marginTop: 6,
+    lineHeight: 19,
+  },
+
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 17,
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: '#E2EAF2',
+    elevation: 2,
+    shadowColor: '#173B61',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 7,
+  },
+
+  tituloSecaoContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+
+  tituloSecao: {
+    color: '#173B61',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 13,
+  },
+
+  obrigatorio: {
+    color: '#8493A5',
+    fontSize: 10,
+    marginBottom: 13,
+  },
+
+  campo: {
+    marginBottom: 14,
   },
 
   label: {
-    fontSize: 14,
+    color: '#40566D',
+    fontSize: 12,
     fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
-    marginTop: 10
+    marginBottom: 7,
   },
 
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: '#F8FAFD',
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 4,
-    padding: 10,
-    fontSize: 16
+    borderColor: '#DCE5EF',
+    borderRadius: 11,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+    fontSize: 14,
+    color: '#263B50',
+    minHeight: 47,
   },
 
-  botaoContainer: {
-    marginTop: 30,
-    marginBottom: 10
-  }
+  descricaoFoto: {
+    color: '#8493A5',
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: -5,
+    marginBottom: 15,
+  },
 
+  areaFoto: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 8,
+  },
+
+  foto: {
+    width: 145,
+    height: 145,
+    borderRadius: 25,
+    backgroundColor: '#EAF2FA',
+  },
+
+  fotoPlaceholder: {
+    width: 145,
+    height: 145,
+    borderRadius: 25,
+    backgroundColor: '#EAF2FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  fotoPlaceholderTexto: {
+    color: '#173B61',
+    fontSize: 43,
+    fontWeight: 'bold',
+  },
+
+  fotoPlaceholderLegenda: {
+    color: '#8493A5',
+    fontSize: 11,
+    marginTop: 5,
+  },
+
+  botaoFoto: {
+    backgroundColor: '#EAF2FA',
+    borderRadius: 11,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginTop: 13,
+  },
+
+  botaoFotoTexto: {
+    color: '#173B61',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+
+  acoes: {
+    marginTop: 3,
+  },
+
+  botaoSalvar: {
+    backgroundColor: '#087E75',
+    borderRadius: 12,
+    paddingVertical: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  botaoDesabilitado: {
+    opacity: 0.7,
+  },
+
+  carregandoBotao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+
+  botaoSalvarTexto: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+
+  botaoCancelar: {
+    backgroundColor: '#E8EEF5',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+
+  botaoCancelarTexto: {
+    color: '#52677D',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+
+  rodape: {
+    color: '#A0ACBA',
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: 22,
+  },
 });

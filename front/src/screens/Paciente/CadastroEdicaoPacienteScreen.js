@@ -1,9 +1,19 @@
+
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import PacienteForm from '../../components/PacienteForm'; 
+
+import {
+  View,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
+
+import PacienteForm from '../../components/PacienteForm';
 import { api } from '../../services/api';
 
-export default function CadastroEdicaoPacienteScreen({ route, navigation }) {
+export default function CadastroEdicaoPacienteScreen({
+  route,
+  navigation,
+}) {
   const paciente = route.params?.paciente;
 
   const handleSave = async (dados) => {
@@ -16,9 +26,23 @@ export default function CadastroEdicaoPacienteScreen({ route, navigation }) {
 
   return (
     <View style={styles.container}>
-      <PacienteForm pacienteInicial={paciente} onSave={handleSave} navigation={navigation} />
+      <StatusBar
+        backgroundColor="#173B61"
+        barStyle="light-content"
+      />
+
+      <PacienteForm
+        pacienteInicial={paciente}
+        onSave={handleSave}
+        navigation={navigation}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({ container: { flex: 1, padding: 16, backgroundColor: '#f5f5f5' } });
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F3F7FC',
+  },
+});
