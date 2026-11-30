@@ -15,7 +15,7 @@ const ESPECIALIDADES = [
 
 export default function MedicoForm({ medicoInicial, onSave, navigation }) {
   const [nome, setNome] = useState(medicoInicial?.nome || '');
-  const [especialidade, setEspecialidade] = useState(medicoInicial?.especialidade || 'Cardiologia');
+  const [especialidade, setEspecialidade] = useState(medicoInicial?.especialidade || '');
   const [crm, setCrm] = useState(medicoInicial?.crm || '');
   const [email, setEmail] = useState(medicoInicial?.email || '');
   const [telefone, setTelefone] = useState(medicoInicial?.telefone || '');
@@ -49,9 +49,9 @@ export default function MedicoForm({ medicoInicial, onSave, navigation }) {
   const salvar = async () => {
     const crmLimpo = crm.replace(/\D/g, '');
     const cepLimpo = cep.replace(/\D/g, '');
-    if (![nome, email, telefone, logradouro, bairro, cidade, uf].every((v) => String(v || '').trim()) ||
+    if (!especialidade || ![nome, email, telefone, logradouro, bairro, cidade, uf].every((v) => String(v || '').trim()) ||
         crmLimpo.length < 4 || crmLimpo.length > 6 || cepLimpo.length !== 8) {
-      Alert.alert('Dados obrigatórios', 'Preencha nome, e-mail, telefone, endereço completo, CRM com 4 a 6 números e CEP com 8 números.');
+      Alert.alert('Dados obrigatórios', 'Selecione uma especialidade e preencha nome, e-mail, telefone, endereço completo, CRM com 4 a 6 números e CEP com 8 números.');
       return;
     }
     setSalvando(true);
@@ -106,6 +106,7 @@ export default function MedicoForm({ medicoInicial, onSave, navigation }) {
           <Text style={styles.label}>Especialidade *</Text>
           <View style={styles.seletor}>
             <Picker selectedValue={especialidade} onValueChange={setEspecialidade} enabled={!salvando}>
+              <Picker.Item label="Selecione a especialidade" value="" />
               {ESPECIALIDADES.map((item) => <Picker.Item key={item.value} label={item.label} value={item.value} />)}
             </Picker>
           </View>
