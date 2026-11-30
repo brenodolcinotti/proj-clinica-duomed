@@ -52,7 +52,7 @@ async function buscarJson(url, opcoes = {}) {
 
 async function enviarSms(consultaId, tipo, req, res) {
   const autorizacao = req.headers.authorization || '';
-  if (!/^Bearer\\s+\\S+$/i.test(autorizacao)) {
+  if (!/^Bearer\s+\S+$/i.test(autorizacao)) {
     return responder(res, 401, { erro: 'Envie um token Bearer válido do MedPro.' });
   }
 
@@ -119,7 +119,7 @@ const servidor = http.createServer(async (req, res) => {
     return responder(res, 200, { status: 'ok', servico: 'api-clinica' });
   }
 
-  const rotaSms = url.pathname.match(/^\\/consultas\\/([^/]+)\\/sms$/);
+  const rotaSms = url.pathname.match(/^\/consultas\/([^/]+)\/sms$/);
   if (req.method === 'POST' && rotaSms) {
     try {
       const corpo = await lerCorpo(req);
