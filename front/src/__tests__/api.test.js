@@ -1,5 +1,5 @@
 import { api, BASE_URL, MEDPRO_BASE_URL } from '../services/api';
-import { obterToken } from '../services/sessao';
+import { obterToken, limparToken } from '../services/sessao';
 
 jest.mock('../services/sessao', () => ({
   obterToken: jest.fn(),
