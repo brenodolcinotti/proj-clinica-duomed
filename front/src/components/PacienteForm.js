@@ -22,7 +22,7 @@ export default function PacienteForm({ pacienteInicial, onSave, navigation }) {
   const [salvando, setSalvando] = useState(false);
 
   const handleCepBlur = async () => {
-    const limpo = cep.replace(/\\D/g, '');
+    const limpo = cep.replace(/\D/g, '');
     if (limpo.length !== 8) return;
     setConsultandoCep(true);
     try {
@@ -39,8 +39,8 @@ export default function PacienteForm({ pacienteInicial, onSave, navigation }) {
   };
 
   const salvar = async () => {
-    const cpfLimpo = cpf.replace(/\\D/g, '');
-    const cepLimpo = cep.replace(/\\D/g, '');
+    const cpfLimpo = cpf.replace(/\D/g, '');
+    const cepLimpo = cep.replace(/\D/g, '');
     const obrigatorios = [nome, email, telefone, logradouro, bairro, cidade, uf];
     if (obrigatorios.some((valor) => !String(valor || '').trim()) ||
         cpfLimpo.length !== 11 || cepLimpo.length !== 8) {
@@ -50,7 +50,7 @@ export default function PacienteForm({ pacienteInicial, onSave, navigation }) {
       );
       return;
     }
-    if (dataNascimento && !/^\\d{4}-\\d{2}-\\d{2}$/.test(dataNascimento)) {
+    if (dataNascimento && !/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento)) {
       Alert.alert('Data inválida', 'Use o formato AAAA-MM-DD, por exemplo 1990-04-12.');
       return;
     }
