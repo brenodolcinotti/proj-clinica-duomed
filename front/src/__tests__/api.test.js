@@ -3,6 +3,7 @@ import { obterToken, limparToken } from '../services/sessao';
 
 jest.mock('../services/sessao', () => ({
   obterToken: jest.fn(),
+  limparToken: jest.fn().mockResolvedValue(undefined),
 }));
 
 describe('Serviço de API - DuoMed / MedPro', () => {
@@ -178,6 +179,7 @@ describe('Serviço de API - DuoMed / MedPro', () => {
       name: 'SessaoExpirada',
       status: 401,
     });
+    expect(limparToken).toHaveBeenCalledTimes(1);
   });
 
   test('DELETE aceita resposta 204 sem corpo', async () => {
