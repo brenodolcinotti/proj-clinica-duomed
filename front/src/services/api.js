@@ -28,7 +28,7 @@ function usarMedPro(endpoint) {
 }
 
 function apenasNumeros(valor) {
-  return String(valor ?? '').replace(/\\D/g, '');
+  return String(valor ?? '').replace(/\D/g, '');
 }
 
 const especialidades = {
@@ -40,7 +40,7 @@ const especialidades = {
 
 function converterEspecialidade(valor) {
   const texto = String(valor ?? '').trim().toLocaleUpperCase('pt-BR');
-  const semAcentos = texto.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+  const semAcentos = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const mapa = {
     CARDIOLOGISTA: 'CARDIOLOGIA',
     CARDIOLOGIA: 'CARDIOLOGIA',
@@ -144,10 +144,10 @@ function mensagemDeErro(resposta, dados) {
   if (Array.isArray(dados)) {
     mensagem = dados.map((item) =>
       [item.campo, item.mensagem].filter(Boolean).join(': ')
-    ).join('\\n');
+    ).join('\n');
   }
   if (!mensagem && dados?.errors) {
-    mensagem = Object.values(dados.errors).flat().join('\\n');
+    mensagem = Object.values(dados.errors).flat().join('\n');
   }
 
   const erro = new Error(
