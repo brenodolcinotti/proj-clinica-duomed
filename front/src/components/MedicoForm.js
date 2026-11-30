@@ -30,7 +30,7 @@ export default function MedicoForm({ medicoInicial, onSave, navigation }) {
   const [salvando, setSalvando] = useState(false);
 
   const consultarEndereco = async () => {
-    const limpo = cep.replace(/\\D/g, '');
+    const limpo = cep.replace(/\D/g, '');
     if (limpo.length !== 8) return;
     setConsultandoCep(true);
     try {
@@ -47,8 +47,8 @@ export default function MedicoForm({ medicoInicial, onSave, navigation }) {
   };
 
   const salvar = async () => {
-    const crmLimpo = crm.replace(/\\D/g, '');
-    const cepLimpo = cep.replace(/\\D/g, '');
+    const crmLimpo = crm.replace(/\D/g, '');
+    const cepLimpo = cep.replace(/\D/g, '');
     if (![nome, email, telefone, logradouro, bairro, cidade, uf].every((v) => String(v || '').trim()) ||
         crmLimpo.length < 4 || crmLimpo.length > 6 || cepLimpo.length !== 8) {
       Alert.alert('Dados obrigatórios', 'Preencha nome, e-mail, telefone, endereço completo, CRM com 4 a 6 números e CEP com 8 números.');
