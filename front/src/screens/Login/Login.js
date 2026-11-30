@@ -21,12 +21,13 @@ export default function Login({ navigation }) {
     let ativo = true;
     (async () => {
       try {
-        const [preferencia, hardware, cadastrada] = await Promise.all([
+        const [preferencia, hardware, cadastrada, token] = await Promise.all([
           obterPreferenciaBiometria(),
           LocalAuthentication.hasHardwareAsync(),
           LocalAuthentication.isEnrolledAsync(),
+          obterToken(),
         ]);
-        if (ativo) setTemBiometria(Boolean(preferencia && hardware && cadastrada));
+        if (ativo) setTemBiometria(Boolean(preferencia && hardware && cadastrada && token));
       } catch (erro) {
         console.log('Falha ao verificar biometria:', erro.message);
         if (ativo) setTemBiometria(false);
