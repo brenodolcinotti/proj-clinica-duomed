@@ -1,4 +1,4 @@
-import { obterToken } from './sessao';
+import { obterToken, limparToken } from './sessao';
 
 // URLs separadas: JSON Server continua atendendo consultas, horários e sinais vitais.
 // O MedPro atende login, médicos e pacientes.
@@ -194,7 +194,7 @@ async function requisicao(endpoint, opcoes = {}) {
     }
   }
 
-  if (!resposta.ok) throw mensagemDeErro(resposta, dados);
+  if (!resposta.ok) {\n    if (resposta.status === 401) {\n      try {\n        await limparToken();\n      } catch (erroLimpeza) {\n        // A resposta 401 continua sendo propagada mesmo se a limpeza local falhar.\n      }\n    }\n    throw mensagemDeErro(resposta, dados);\n  }
   return dados;
 }
 
