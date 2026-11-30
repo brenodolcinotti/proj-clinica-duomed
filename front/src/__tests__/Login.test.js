@@ -123,8 +123,9 @@ describe('Login DuoMed usando autenticação JWT MedPro', () => {
     }
   });
 
-  test('exibe biometria apenas com preferência, hardware e biometria cadastrada', async () => {
+  test('exibe biometria apenas com preferência, hardware, biometria cadastrada e JWT salvo', async () => {
     obterPreferenciaBiometria.mockResolvedValue(true);
+    obterToken.mockResolvedValue('jwt-armazenado');
     LocalAuthentication.hasHardwareAsync.mockResolvedValue(true);
     LocalAuthentication.isEnrolledAsync.mockResolvedValue(true);
 
