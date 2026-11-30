@@ -43,7 +43,6 @@ describe('Formulário de médicos ligado ao MedPro', () => {
       );
 
       fireEvent.press(getByTestId('opcao-Cardiologia'));
-      fireEvent.press(getByTestId('opcao-Cardiologia'));
       fireEvent.changeText(getByPlaceholderText('Nome do médico'), 'Dra. Ana Silva');
       fireEvent.changeText(getByPlaceholderText('12345'), '12345');
       fireEvent.changeText(getByPlaceholderText('medico@clinica.com'), 'ana@clinica.com');
@@ -91,6 +90,7 @@ describe('Formulário de médicos ligado ao MedPro', () => {
         <MedicoForm onSave={onSave} navigation={navigation} />
       );
 
+      fireEvent.press(getByTestId('opcao-Cardiologia'));
       fireEvent.changeText(getByPlaceholderText('Nome do médico'), 'Dra. Ana Silva');
       fireEvent.changeText(getByPlaceholderText('12345'), '123');
       fireEvent.changeText(getByPlaceholderText('medico@clinica.com'), 'ana@clinica.com');
