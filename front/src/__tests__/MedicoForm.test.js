@@ -3,6 +3,25 @@ import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import MedicoForm from '../components/MedicoForm';
 
+jest.mock('@react-native-picker/picker', () => {
+  const React = require('react');
+  const { View, Text, TouchableOpacity } = require('react-native');
+  const Picker = ({ children, onValueChange }) => (
+    <View>
+      {React.Children.map(children, (child) => child ? (
+        <TouchableOpacity
+          testID={`opcao-${child.props.value}`}
+          onPress={() => onValueChange(child.props.value)}
+        >
+          <Text>{child.props.label}</Text>
+        </TouchableOpacity>
+      ) : null)}
+    </View>
+  );
+  Picker.Item = () => null;
+  return { Picker };
+});
+
 jest.mock('../services/viacep', () => ({
   consultarCep: jest.fn(),
 }));
@@ -23,6 +42,8 @@ describe('Formulário de médicos ligado ao MedPro', () => {
         <MedicoForm onSave={onSave} navigation={navigation} />
       );
 
+      fireEvent.press(getByText('opcao-Cardiologia'));
+      fireEvent.press(getByText('opcao-Cardiologia'));
       fireEvent.changeText(getByPlaceholderText('Nome do médico'), 'Dra. Ana Silva');
       fireEvent.changeText(getByPlaceholderText('12345'), '12345');
       fireEvent.changeText(getByPlaceholderText('medico@clinica.com'), 'ana@clinica.com');
