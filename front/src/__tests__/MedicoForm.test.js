@@ -38,12 +38,12 @@ describe('Formulário de médicos ligado ao MedPro', () => {
   test('envia CRM numérico e endereço completo para o serviço de cadastro', async () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     try {
-      const { getByPlaceholderText, getByText } = render(
+      const { getByPlaceholderText, getByText, getByTestId } = render(
         <MedicoForm onSave={onSave} navigation={navigation} />
       );
 
-      fireEvent.press(getByText('opcao-Cardiologia'));
-      fireEvent.press(getByText('opcao-Cardiologia'));
+      fireEvent.press(getByTestId('opcao-Cardiologia'));
+      fireEvent.press(getByTestId('opcao-Cardiologia'));
       fireEvent.changeText(getByPlaceholderText('Nome do médico'), 'Dra. Ana Silva');
       fireEvent.changeText(getByPlaceholderText('12345'), '12345');
       fireEvent.changeText(getByPlaceholderText('medico@clinica.com'), 'ana@clinica.com');
