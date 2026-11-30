@@ -194,7 +194,16 @@ async function requisicao(endpoint, opcoes = {}) {
     }
   }
 
-  if (!resposta.ok) {\n    if (resposta.status === 401) {\n      try {\n        await limparToken();\n      } catch {\n        // A resposta 401 continua sendo propagada mesmo se a limpeza local falhar.\n      }\n    }\n    throw mensagemDeErro(resposta, dados);\n  }
+  if (!resposta.ok) {
+    if (resposta.status === 401) {
+      try {
+        await limparToken();
+      } catch {
+        // A resposta 401 continua sendo propagada mesmo se a limpeza local falhar.
+      }
+    }
+    throw mensagemDeErro(resposta, dados);
+  }
   return dados;
 }
 
