@@ -13,6 +13,7 @@ import {
 
 import BotaoMenu from '../../components/BotaoMenu';
 import useSincronizacao from '../../hooks/useSincronizacao';
+import { limparToken } from '../../services/sessao';
 
 const Logo = require('../../../assets/logo.png');
 const IconeMedic = require('../../../assets/usuario-md.png');
@@ -23,11 +24,15 @@ const MenuScreen = ({ navigation }) => {
   // Mantém a sincronização automática durante a navegação autenticada.
   useSincronizacao({ intervaloMinutos: 30, habilitado: true });
 
-  const handleLogout = () => {
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Login' }],
-    });
+  const handleLogout = async () => {
+    try {
+      await limparToken();
+    } finally {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Login' }],
+      });
+    }
   };
 
   return (
