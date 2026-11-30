@@ -86,7 +86,7 @@ describe('Formulário de médicos ligado ao MedPro', () => {
   test('não permite salvar CRM fora do intervalo aceito pela API', async () => {
     const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     try {
-      const { getByPlaceholderText, getByText } = render(
+      const { getByPlaceholderText, getByText, getByTestId } = render(
         <MedicoForm onSave={onSave} navigation={navigation} />
       );
 
