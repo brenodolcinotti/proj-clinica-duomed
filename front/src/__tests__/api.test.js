@@ -1,166 +1,200 @@
-
-import { api, BASE_URL } from '../services/api';
-import { obterToken } from '../services/sessao';
+import { api, BASE_URL, MEDPRO_BASE_URL } from '../services/api';
+import { obterToken, limparToken } from '../services/sessao';
 
 jest.mock('../services/sessao', () => ({
   obterToken: jest.fn(),
+  limparToken: jest.fn().mockResolvedValue(undefined),
 }));
 
-describe('Serviço de API - DuoMed', () => {
+describe('Serviço de API - DuoMed / MedPro', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-
     global.fetch = jest.fn();
-
-    obterToken.mockResolvedValue('token-teste-123');
+    obterToken.mockResolvedValue('jwt-teste-123');
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  test('deve realizar uma requisição GET com sucesso', async () => {
-    const dados = [
-      { id: 1, nome: 'Paciente teste' },
-    ];
+  function resposta(status, corpo) {
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      text: jest.fn().mockResolvedValue(
+        corpo === undefined ? '' : JSON.stringify(corpo)
+      ),
+    };
+  }
 
-    global.fetch.mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: jest.fn().mockResolvedValue(dados),
-    });
+  test('consultas continuam sendo buscadas no JSON Server', async () => {
+    global.fetch.mockResolvedValue(resposta(200, [{ id: '1' }]));
 
-    const resultado = await api.get('/pacientes');
+    const resultado = await api.get('/consultas');
 
-    expect(resultado).toEqual(dados);
-
+    expect(resultado).toEqual([{ id: '1' }]);
     expect(global.fetch).toHaveBeenCalledWith(
-      `${BASE_URL}/pacientes`,
+      `${BASE_URL}/consultas`,
       expect.objectContaining({
         headers: expect.objectContaining({
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer token-teste-123',
+          Authorization: 'Bearer jwt-teste-123',
         }),
       })
     );
   });
 
-  test('deve identificar quando o servidor estiver indisponível', async () => {
-    global.fetch.mockRejectedValue(
-      new TypeError('Network request failed')
-    );
+  test('pacientes são buscados no MedPro e a resposta paginada é convertida em array', async () => {
+    global.fetch.mockResolvedValue(resposta(200, {
+      content: [{
+        id: 4,
+        nome: 'Maria Souza',
+        cpf: '12345678901',
+        dataNascimento: '1990-04-12',
+        endereco: {
+          logradouro: 'Rua A',
+          bairro: 'Centro',
+          cep: '13560000',
+          cidade: 'São Carlos',
+          uf: 'SP',
+          numero: '10',
+          complemento: 'Apto 2',
+        },
+      }],
+      totalElements: 1,
+      totalPages: 1,
+      number: 0,
+    }));
 
-    await expect(
-      api.get('/pacientes')
-    ).rejects.toThrow('Network request failed');
-
-    expect(global.fetch).toHaveBeenCalledTimes(1);
-  });
-
-  test('deve informar erro quando a API retornar status 500', async () => {
-    global.fetch.mockResolvedValue({
-      ok: false,
-      status: 500,
-    });
-
-    await expect(
-      api.get('/pacientes')
-    ).rejects.toThrow('Erro na API: 500');
-  });
-
-  test('deve identificar sessão expirada quando a API retornar 401', async () => {
-    global.fetch.mockResolvedValue({
-      ok: false,
-      status: 401,
-    });
-
-    try {
-      await api.get('/pacientes');
-
-      throw new Error('Era esperado que a requisição falhasse.');
-    } catch (erro) {
-      expect(erro.name).toBe('SessaoExpirada');
-      expect(erro.message).toBe(
-        'Sessão expirada. Faça login novamente.'
-      );
-    }
-  });
-
-  test('deve realizar requisição POST enviando os dados em JSON', async () => {
-    const paciente = {
-      nome: 'Paciente teste',
-      email: 'teste@duomed.com',
-    };
-
-    global.fetch.mockResolvedValue({
-      ok: true,
-      status: 201,
-      json: jest.fn().mockResolvedValue({
-        id: 10,
-        ...paciente,
-      }),
-    });
-
-    const resultado = await api.post(
-      '/pacientes',
-      paciente
-    );
-
-    expect(resultado).toEqual({
-      id: 10,
-      ...paciente,
-    });
+    const resultado = await api.get('/pacientes');
 
     expect(global.fetch).toHaveBeenCalledWith(
-      `${BASE_URL}/pacientes`,
+      `${MEDPRO_BASE_URL}/pacientes`,
       expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify(paciente),
+        headers: expect.objectContaining({
+          Authorization: 'Bearer jwt-teste-123',
+        }),
       })
     );
+    expect(resultado).toHaveLength(1);
+    expect(resultado[0]).toMatchObject({
+      id: 4,
+      cpf: '12345678901',
+      logradouro: 'Rua A',
+      cep: '13560000',
+      numero: '10',
+      complemento: 'Apto 2',
+    });
   });
 
-  test('deve retornar null quando a API responder com status 204', async () => {
-    global.fetch.mockResolvedValue({
-      ok: true,
-      status: 204,
+  test('cadastro de paciente converte os campos planos em DTO aninhado do MedPro', async () => {
+    global.fetch.mockResolvedValue(resposta(201, {
+      id: 8,
+      nome: 'João Silva',
+      email: 'joao@teste.com',
+      telefone: '16999998888',
+      cpf: '12345678901',
+      dataNascimento: '1990-04-12',
+      endereco: {
+        logradouro: 'Rua A',
+        bairro: 'Centro',
+        cep: '13560000',
+        cidade: 'São Carlos',
+        uf: 'SP',
+      },
+    }));
+
+    const paciente = {
+      nome: 'João Silva',
+      email: 'JOAO@TESTE.COM',
+      telefone: '16999998888',
+      cpf: '123.456.789-01',
+      dataNascimento: '1990-04-12',
+      logradouro: 'Rua A',
+      bairro: 'Centro',
+      cep: '13560-000',
+      cidade: 'São Carlos',
+      uf: 'sp',
+      numero: '10',
+      complemento: '',
+    };
+
+    const resultado = await api.post('/pacientes', paciente);
+    const [url, opcoes] = global.fetch.mock.calls[0];
+    const corpo = JSON.parse(opcoes.body);
+
+    expect(url).toBe(`${MEDPRO_BASE_URL}/pacientes`);
+    expect(corpo).toEqual({
+      nome: 'João Silva',
+      email: 'joao@teste.com',
+      telefone: '16999998888',
+      cpf: '12345678901',
+      dataNascimento: '1990-04-12',
+      endereco: {
+        logradouro: 'Rua A',
+        bairro: 'Centro',
+        cep: '13560000',
+        cidade: 'São Carlos',
+        uf: 'SP',
+        numero: '10',
+        complemento: '',
+      },
+    });
+    expect(resultado.id).toBe(8);
+  });
+
+  test('cadastro de médico normaliza CRM e traduz especialidade para enum', async () => {
+    global.fetch.mockResolvedValue(resposta(201, {
+      id: 3,
+      nome: 'Dra. Ana',
+      especialidade: 'CARDIOLOGIA',
+      crm: '12345',
+      endereco: { logradouro: 'Rua A', bairro: 'Centro', cep: '13560000', cidade: 'São Carlos', uf: 'SP' },
+    }));
+
+    await api.post('/medicos', {
+      nome: 'Dra. Ana',
+      email: 'ANA@TESTE.COM',
+      telefone: '16999998888',
+      crm: '12.345/SP',
+      especialidade: 'Cardiologista',
+      logradouro: 'Rua A',
+      bairro: 'Centro',
+      cep: '13560-000',
+      cidade: 'São Carlos',
+      uf: 'sp',
     });
 
-    const resultado = await api.remover('/pacientes/10');
+    const [url, opcoes] = global.fetch.mock.calls[0];
+    const corpo = JSON.parse(opcoes.body);
+    expect(url).toBe(`${MEDPRO_BASE_URL}/medicos`);
+    expect(corpo.crm).toBe('12345');
+    expect(corpo.especialidade).toBe('CARDIOLOGIA');
+    expect(corpo.endereco.cep).toBe('13560000');
+  });
+
+  test('deve marcar sessão expirada quando o MedPro responder 401', async () => {
+    global.fetch.mockResolvedValue(resposta(401, { mensagem: 'Autenticação obrigatória.' }));
+
+    await expect(api.get('/pacientes')).rejects.toMatchObject({
+      name: 'SessaoExpirada',
+      status: 401,
+    });
+    expect(limparToken).toHaveBeenCalledTimes(1);
+  });
+
+  test('DELETE aceita resposta 204 sem corpo', async () => {
+    global.fetch.mockResolvedValue(resposta(204));
+
+    const resultado = await api.remover('/pacientes/8');
 
     expect(resultado).toBeNull();
   });
 
-  test('deve realizar atualização PUT enviando os dados em JSON', async () => {
-    const paciente = {
-      nome: 'Paciente atualizado',
-    };
+  test('erro de rede informa qual servidor não foi alcançado', async () => {
+    global.fetch.mockRejectedValue(new TypeError('Network request failed'));
 
-    global.fetch.mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: jest.fn().mockResolvedValue({
-        id: 10,
-        ...paciente,
-      }),
-    });
-
-    const resultado = await api.put(
-      '/pacientes/10',
-      paciente
-    );
-
-    expect(resultado).toEqual({
-      id: 10,
-      ...paciente,
-    });
-
-    expect(global.fetch).toHaveBeenCalledWith(
-      `${BASE_URL}/pacientes/10`,
-      expect.objectContaining({
-        method: 'PUT',
-        body: JSON.stringify(paciente),
-      })
+    await expect(api.get('/pacientes')).rejects.toThrow(
+      `Não foi possível conectar a ${MEDPRO_BASE_URL}`
     );
   });
 });

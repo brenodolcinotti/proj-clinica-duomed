@@ -224,6 +224,10 @@ describe('Jornada integrada - DuoMed', () => {
     });
 
     api.post.mockImplementation(async (rota, dados) => {
+      if (rota === '/login') {
+        return { token: 'jwt-e2e-medpro' };
+      }
+
       if (rota === '/consultas') {
         const novaConsulta = {
           id: 20,
@@ -286,7 +290,7 @@ describe('Jornada integrada - DuoMed', () => {
 
       await fireEvent.changeText(
         tela.getByTestId('campo-senha'),
-        '123456'
+        'SenhaForte123'
       );
 
       // 3. Realizar login.
@@ -295,26 +299,11 @@ describe('Jornada integrada - DuoMed', () => {
       );
 
       await waitFor(() => {
-        expect(salvarToken).toHaveBeenCalledWith(
-          expect.stringMatching(/^duomed_/)
-        );
-
-        expect(alertaSpy).toHaveBeenCalledWith(
-          'Login realizado',
-          expect.any(String),
-          expect.any(Array)
-        );
-      });
-
-      // Confirmar o alerta de login.
-      const alertaLogin = alertaSpy.mock.calls.find(
-        chamada => chamada[0] === 'Login realizado'
-      );
-
-      expect(alertaLogin).toBeTruthy();
-
-      await act(async () => {
-        alertaLogin[2][0].onPress();
+        expect(api.post).toHaveBeenCalledWith('/login', {
+          login: 'teste@duomed.com',
+          senha: 'SenhaForte123',
+        });
+        expect(salvarToken).toHaveBeenCalledWith('jwt-e2e-medpro');
       });
 
       // 4. Verificar o acesso ao menu.

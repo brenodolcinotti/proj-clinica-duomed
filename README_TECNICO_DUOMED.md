@@ -410,3 +410,23 @@ O manual é destinado às pessoas que utilizam o aplicativo e apresenta orienta�
 
 **DuoMed — Sistema de Agendamento para Clínica Médica**  
 Documentação técnica do projeto acadêmico.
+
+
+## 19. Atualização: integração com o backend MedPro
+
+A partir da branch **feature/medpro-backend-integration**, os módulos de login, médicos e pacientes utilizam o backend Java MedPro do repositório https://github.com/brenodolcinotti/medpro. Os dados dessas três áreas não são mais gravados no JSON Server.
+
+O serviço front/src/services/api.js agora utiliza três endereços configuráveis:
+- EXPO_PUBLIC_JSON_SERVER_URL para consultas, horários e dados que ainda permanecem no JSON Server.
+- EXPO_PUBLIC_MEDPRO_URL para login, médicos e pacientes no Spring Boot.
+- EXPO_PUBLIC_CLINICA_API_URL para a API auxiliar de SMS.
+
+Copie front/.env.example para front/.env e informe o IPv4 do computador. Reinicie o Expo depois de alterar as URLs.
+
+O login agora recebe um JWT real de POST /login. O primeiro usuário pode ser criado uma única vez por POST /usuarios/bootstrap. As rotas de pacientes e médicos agora possuem CRUD completo e exigem o token Bearer.
+
+A API auxiliar de SMS passou a validar o Bearer JWT consultando o MedPro e obtém o telefone do paciente no serviço Java. O gateway local continua sendo simulado e não envia mensagens reais.
+
+**Migração de dados:** pacientes e médicos previamente existentes em front/db_clinica.json não são importados automaticamente. Cadastre novamente esses registros no MedPro e revise os pacienteId/medicoId das consultas antigas, pois os IDs dos bancos podem ser diferentes.
+
+O passo a passo completo, com comandos PowerShell, banco MySQL, inicialização dos quatro serviços, endpoints e testes, está em [docs/INTEGRACAO_MEDPRO_DUOMED.md](docs/INTEGRACAO_MEDPRO_DUOMED.md). Esta atualização substitui as instruções anteriores deste documento que descreviam o login/token demonstrativo e a utilização do JSON Server para médicos e pacientes.
