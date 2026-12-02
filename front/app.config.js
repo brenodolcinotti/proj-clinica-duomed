@@ -1,17 +1,11 @@
 
 /**
  * Configuração dinâmica do Expo — DuoMed.
- *
- * Configuração migrada do app.json.
- *
- * A chave do Google Maps é opcional.
- * Nunca coloque chaves secretas diretamente neste arquivo.
- * Configure GOOGLE_MAPS_API_KEY nas variáveis de ambiente do build.
  */
 
 const config = {
-  name: 'app_clinica',
-  slug: 'app_clinica',
+  name: 'DuoMed',
+  slug: 'duomed',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -19,7 +13,7 @@ const config = {
   newArchEnabled: true,
 
   splash: {
-    image: './assets/splash-icon.png',
+    image: './assets/logo.png',
     resizeMode: 'contain',
     backgroundColor: '#ffffff',
   },
@@ -29,16 +23,16 @@ const config = {
   },
 
   android: {
-  package: 'com.duomed.app',
-  adaptiveIcon: {
-    foregroundImage: './assets/adaptive-icon.png',
-    backgroundColor: '#ffffff',
+    package: 'com.duomed.app',
+    adaptiveIcon: {
+      foregroundImage: './assets/icon.png',
+      backgroundColor: '#ffffff',
+    },
+    edgeToEdgeEnabled: true,
   },
-  edgeToEdgeEnabled: true,
-},
 
   web: {
-    favicon: './assets/favicon.png',
+    favicon: './assets/icon.png',
   },
 
   plugins: [
@@ -55,7 +49,6 @@ const config = {
   ],
 };
 
-// Configuração opcional do Google Maps
 const chaveGoogleMaps = process.env.GOOGLE_MAPS_API_KEY;
 
 if (chaveGoogleMaps && chaveGoogleMaps.trim()) {
