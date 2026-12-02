@@ -29,12 +29,13 @@ const config = {
   },
 
   android: {
-    adaptiveIcon: {
-      foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#ffffff',
-    },
-    edgeToEdgeEnabled: true,
+  package: 'com.duomed.app',
+  adaptiveIcon: {
+    foregroundImage: './assets/adaptive-icon.png',
+    backgroundColor: '#ffffff',
   },
+  edgeToEdgeEnabled: true,
+},
 
   web: {
     favicon: './assets/favicon.png',
