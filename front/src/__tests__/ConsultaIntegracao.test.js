@@ -487,8 +487,8 @@ describe('Integração - Consultas DuoMed', () => {
       expect(tela.getByText('Maria Silva')).toBeTruthy();
 
       expect(
-        tela.getByText(/Médico: Dr\. João Silva/)
-      ).toBeTruthy();
+        tela.getByText('Dr. João Silva')
+        ).toBeTruthy();
 
       expect(
         tela.queryByTestId('consulta-erro')

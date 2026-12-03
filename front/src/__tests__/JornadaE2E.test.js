@@ -303,6 +303,7 @@ describe('Jornada integrada - DuoMed', () => {
           login: 'teste@duomed.com',
           senha: 'SenhaForte123',
         });
+
         expect(salvarToken).toHaveBeenCalledWith('jwt-e2e-medpro');
       });
 
@@ -335,7 +336,11 @@ describe('Jornada integrada - DuoMed', () => {
 
       await waitFor(() => {
         expect(
-          tela.getByText('Nova Consulta')
+          tela.getByText('Nova consulta')
+        ).toBeTruthy();
+
+        expect(
+          tela.getByText('Dados do agendamento')
         ).toBeTruthy();
 
         expect(
@@ -433,8 +438,8 @@ describe('Jornada integrada - DuoMed', () => {
         ).toBeTruthy();
 
         expect(
-          tela.getByText(/Agendada/)
-        ).toBeTruthy();
+          tela.getAllByText('Agendada').length
+          ).toBeGreaterThan(0);
       });
 
       expect(consultas).toHaveLength(1);

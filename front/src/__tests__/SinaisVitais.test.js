@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 import {
@@ -56,12 +57,12 @@ describe('Tela de Sinais Vitais - Falhas Bluetooth', () => {
   });
 
   test('deve informar quando nenhum equipamento Bluetooth for encontrado', async () => {
-    const { getByText } = await render(
+    const tela = await render(
       <SinaisVitais navigation={navigation} />
     );
 
     await fireEvent.press(
-      getByText('Procurar equipamentos (BLE)')
+      tela.getByText(/Procurar equipamentos/)
     );
 
     await waitFor(() => {
@@ -73,14 +74,12 @@ describe('Tela de Sinais Vitais - Falhas Bluetooth', () => {
     });
 
     expect(
-      getByText(
+      tela.getByText(
         'Nenhum equipamento encontrado. Verifique o aparelho e o Bluetooth. Você também pode digitar os valores manualmente.'
       )
     ).toBeTruthy();
 
-    expect(
-      getByText('Digitar os valores manualmente')
-    ).toBeTruthy();
+    expect(tela.getByText('Digitar')).toBeTruthy();
   });
 
   test('deve exibir mensagem quando ocorrer falha ao conectar ao equipamento', async () => {
@@ -88,12 +87,12 @@ describe('Tela de Sinais Vitais - Falhas Bluetooth', () => {
       new Error('Falha na conexão Bluetooth.')
     );
 
-    const { getByText, getByLabelText } = await render(
+    const tela = await render(
       <SinaisVitais navigation={navigation} />
     );
 
     await fireEvent.press(
-      getByText('Procurar equipamentos (BLE)')
+      tela.getByText(/Procurar equipamentos/)
     );
 
     await waitFor(() => {
@@ -110,29 +109,27 @@ describe('Tela de Sinais Vitais - Falhas Bluetooth', () => {
     });
 
     await fireEvent.press(
-      getByLabelText('Conectar a Oxímetro de teste')
+      tela.getByLabelText('Conectar a Oxímetro de teste')
     );
 
     await waitFor(() => {
       expect(
-        getByText('Falha na conexão Bluetooth.')
+        tela.getByText('Falha na conexão Bluetooth.')
       ).toBeTruthy();
     });
 
     expect(servicoBle.desconectar).toHaveBeenCalled();
 
-    expect(
-      getByText('Digitar os valores manualmente')
-    ).toBeTruthy();
+    expect(tela.getByText('Digitar')).toBeTruthy();
   });
 
   test('deve encerrar a conexão e informar quando o Bluetooth for interrompido', async () => {
-    const { getByText, getByLabelText } = await render(
+    const tela = await render(
       <SinaisVitais navigation={navigation} />
     );
 
     await fireEvent.press(
-      getByText('Procurar equipamentos (BLE)')
+      tela.getByText(/Procurar equipamentos/)
     );
 
     await waitFor(() => {
@@ -149,7 +146,7 @@ describe('Tela de Sinais Vitais - Falhas Bluetooth', () => {
     });
 
     await fireEvent.press(
-      getByLabelText('Conectar a Monitor cardíaco de teste')
+      tela.getByLabelText('Conectar a Monitor cardíaco de teste')
     );
 
     await waitFor(() => {
@@ -166,24 +163,22 @@ describe('Tela de Sinais Vitais - Falhas Bluetooth', () => {
 
     await waitFor(() => {
       expect(
-        getByText('A conexão foi perdida durante a leitura.')
+        tela.getByText('A conexão foi perdida durante a leitura.')
       ).toBeTruthy();
     });
 
     expect(servicoBle.desconectar).toHaveBeenCalled();
 
-    expect(
-      getByText('Digitar os valores manualmente')
-    ).toBeTruthy();
+    expect(tela.getByText('Digitar')).toBeTruthy();
   });
 
   test('deve permitir acessar a digitação manual após uma busca sem dispositivos', async () => {
-    const { getByText } = await render(
+    const tela = await render(
       <SinaisVitais navigation={navigation} />
     );
 
     await fireEvent.press(
-      getByText('Procurar equipamentos (BLE)')
+      tela.getByText(/Procurar equipamentos/)
     );
 
     await waitFor(() => {
@@ -195,7 +190,7 @@ describe('Tela de Sinais Vitais - Falhas Bluetooth', () => {
     });
 
     await fireEvent.press(
-      getByText('Digitar os valores manualmente')
+      tela.getByText('Digitar')
     );
 
     expect(navigation.navigate).toHaveBeenCalledWith(

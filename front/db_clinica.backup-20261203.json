@@ -1,0 +1,316 @@
+{
+  "medicos": [
+    {
+      "nome": "Carlos",
+      "especialidade": "Cardiologista",
+      "crm": "12345/MG",
+      "email": "joao@clinica.com",
+      "telefone": "(31) 98765-4321",
+      "endereco": "Rua A, 100",
+      "fotoUri": "file:///var/mobile/Containers/Data/Application/2020215D-43EC-425D-830A-77F3558F2FA5/Library/Caches/ImagePicker/F3F1C29A-9169-4F54-896D-E379F8EF1B13.jpg",
+      "id": "1"
+    },
+    {
+      "nome": "Astolfo",
+      "especialidade": "Dermatologista",
+      "crm": "34567/SP",
+      "email": "maria@clinica.com",
+      "telefone": "(11) 97654-3210",
+      "endereco": "Rua C, 300",
+      "fotoUri": "file:///var/mobile/Containers/Data/Application/2020215D-43EC-425D-830A-77F3558F2FA5/Library/Caches/ImagePicker/D431BF83-F4EA-4A7B-9940-8ACA27CA210C.jpg",
+      "id": "3"
+    },
+    {
+      "nome": "Bradlay",
+      "especialidade": "Enfermeiro",
+      "crm": "45678/RJ",
+      "email": "beatriz@clinica.com",
+      "telefone": "(21) 96543-2109",
+      "endereco": "Av. D, 400",
+      "fotoUri": "file:///data/user/0/host.exp.exponent/cache/ExperienceData/%2540anonymous%252Fapp_clinica-f44da76e-3786-4a35-a442-44f68644c7b8/ImagePicker/9dd9e05a-2880-4559-a822-9fc693c25ce9.jpeg",
+      "id": "4"
+    },
+    {
+      "nome": "Jefferson",
+      "especialidade": "Neurologista",
+      "crm": "56789/BA",
+      "email": "carlos@clinica.com",
+      "telefone": "(71) 95432-1098",
+      "endereco": "Praça E, 500",
+      "fotoUri": "file:///data/user/0/host.exp.exponent/cache/ExperienceData/%2540anonymous%252Fapp_clinica-f44da76e-3786-4a35-a442-44f68644c7b8/ImagePicker/f13cbae2-f793-42cd-980a-da410e0989e7.jpeg",
+      "id": "5"
+    },
+    {
+      "nome": "André",
+      "especialidade": "Urologista",
+      "crm": "1234567/SP",
+      "email": "",
+      "telefone": "",
+      "endereco": "",
+      "fotoUri": "file:///var/mobile/Containers/Data/Application/2020215D-43EC-425D-830A-77F3558F2FA5/Library/Caches/ImagePicker/4AF1716A-CB7D-41F7-99F1-EAA48E217D87.jpg",
+      "id": "9VNMPIjjQS0"
+    }
+  ],
+  "pacientes": [
+    {
+      "nome": "Karol",
+      "cpf": "111.111.111-11",
+      "dataNascimento": "1990-04-12",
+      "telefone": "(31) 91111-1111",
+      "email": "lucas@exemplo.com",
+      "cep": "",
+      "logradouro": "",
+      "bairro": "",
+      "cidade": "",
+      "uf": "",
+      "id": "1"
+    },
+    {
+      "id": "2",
+      "nome": "Fernanda Lima",
+      "cpf": "222.222.222-22",
+      "dataNascimento": "1985-09-03",
+      "telefone": "(31) 92222-2222",
+      "email": "fernanda@exemplo.com"
+    },
+    {
+      "id": "3",
+      "nome": "Rafael Costa",
+      "cpf": "333.333.333-33",
+      "dataNascimento": "2001-01-27",
+      "telefone": "(31) 93333-3333",
+      "email": "rafael@exemplo.com"
+    }
+  ],
+  "especialidades": [
+    {
+      "id": "1",
+      "nome": "Cardiologia"
+    },
+    {
+      "id": "2",
+      "nome": "Pediatria"
+    },
+    {
+      "id": "3",
+      "nome": "Dermatologia"
+    },
+    {
+      "id": "4",
+      "nome": "Ginecologia"
+    },
+    {
+      "id": "5",
+      "nome": "Neurologia"
+    },
+    {
+      "id": "6",
+      "nome": "Oftalmologia"
+    },
+    {
+      "id": "7",
+      "nome": "Clínica Geral"
+    }
+  ],
+  "horarios": [
+    {
+      "id": "1",
+      "medicoId": 1,
+      "diaSemana": "Segunda-feira",
+      "horaInicio": "08:00",
+      "horaFim": "12:00"
+    },
+    {
+      "id": "2",
+      "medicoId": 1,
+      "diaSemana": "Quarta-feira",
+      "horaInicio": "14:00",
+      "horaFim": "18:00"
+    },
+    {
+      "id": "3",
+      "medicoId": 2,
+      "diaSemana": "Terça-feira",
+      "horaInicio": "09:00",
+      "horaFim": "13:00"
+    },
+    {
+      "id": "4",
+      "medicoId": 3,
+      "diaSemana": "Quinta-feira",
+      "horaInicio": "13:00",
+      "horaFim": "17:00"
+    }
+  ],
+  "consultas": [
+    {
+      "pacienteId": "3",
+      "medicoId": "2",
+      "data": "2026-10-05",
+      "horario": "09:00",
+      "status": "Agendada",
+      "id": "1"
+    },
+    {
+      "pacienteId": "2",
+      "medicoId": "2",
+      "data": "2026-10-06",
+      "horario": "10:00",
+      "status": "Realizada",
+      "id": "2"
+    },
+    {
+      "pacienteId": "2",
+      "medicoId": "2",
+      "data": "2026-10-08",
+      "horario": "22:16",
+      "status": "Agendada",
+      "id": "dXNkKU01spY"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-03",
+      "medicoId": "2 3 4 5 6",
+      "horario": "08:00",
+      "id": "xsIR-hmD5Ug"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-03",
+      "medicoId": "2 3 4 5 6",
+      "horario": "09:00",
+      "id": "oUvebTi86lE"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-04",
+      "medicoId": "2 3 4 5 6",
+      "horario": "08:00",
+      "id": "dfcQRp8lSZo"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-04",
+      "medicoId": "2 3 4 5 6",
+      "horario": "09:00",
+      "id": "U_mWe-4497w"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-05",
+      "medicoId": "2 3 4 5 6",
+      "horario": "08:00",
+      "id": "q9DRnSLeXEI"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-05",
+      "medicoId": "2 3 4 5 6",
+      "horario": "09:00",
+      "id": "B1mEAxoBt30"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-06",
+      "medicoId": "2 3 4 5 6",
+      "horario": "08:00",
+      "id": "8hNgJoop0LE"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-06",
+      "medicoId": "2 3 4 5 6",
+      "horario": "09:00",
+      "id": "WBKxaXj-hCE"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-07",
+      "medicoId": "2 3 4 5 6",
+      "horario": "08:00",
+      "id": "BVGCRBFG96g"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-07",
+      "medicoId": "2 3 4 5 6",
+      "horario": "09:00",
+      "id": "TtBAVvbeWOU"
+    },
+    {
+      "status": "Agendada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-08",
+      "medicoId": "2 3 4 5 6",
+      "horario": "08:00",
+      "id": "2p7a5yzzaeY"
+    },
+    {
+      "status": "Cancelada",
+      "pacienteId": "2 3 4 5 6 7 8 9",
+      "data": "2026-12-08",
+      "medicoId": "2 3 4 5 6",
+      "horario": "09:00",
+      "id": "Y8xmC_i99Es"
+    }
+  ],
+  "sinaisVitais": [
+    {
+      "frequenciaCardiaca": 75,
+      "observacao": "",
+      "origem": "manual",
+      "dataHora": "2026-10-09T00:07:47.896Z",
+      "id": "Yxf3qJSEnw0"
+    },
+    {
+      "frequenciaCardiaca": 83,
+      "quantidadeLeituras": 7,
+      "origem": "bluetooth",
+      "dispositivo": "Oxímetro DuoMed 1",
+      "dataHora": "2026-10-09T00:13:47.172Z",
+      "id": "enZ0jbsq1E4"
+    },
+    {
+      "frequenciaCardiaca": 82,
+      "quantidadeLeituras": 16,
+      "origem": "bluetooth",
+      "dispositivo": "Oxímetro DuoMed 1",
+      "dataHora": "2026-10-09T00:14:00.425Z",
+      "id": "QXE8Kto9fN8"
+    },
+    {
+      "frequenciaCardiaca": 84,
+      "quantidadeLeituras": 21,
+      "origem": "bluetooth",
+      "dispositivo": "Oxímetro DuoMed 1",
+      "dataHora": "2026-10-09T00:14:08.689Z",
+      "id": "-jHys6P9qFo"
+    },
+    {
+      "frequenciaCardiaca": 77,
+      "quantidadeLeituras": 2,
+      "origem": "bluetooth",
+      "dispositivo": "Monitor Cardíaco 2",
+      "dataHora": "2026-10-09T00:14:20.057Z",
+      "id": "yNcHXF9W01M"
+    },
+    {
+      "frequenciaCardiaca": 75,
+      "observacao": "",
+      "origem": "manual",
+      "dataHora": "2026-10-09T00:14:32.231Z",
+      "id": "owYZP7wEfLg"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
